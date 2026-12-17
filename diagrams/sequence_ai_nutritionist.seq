@@ -1,0 +1,22 @@
+title Sequence Diagram 2 - Scan Meal with Camera (UC-02)
+actor Trainee
+participant "Mobile App" as App
+participant "Backend API" as API
+participant "AI Food Recognition Service" as FR
+Trainee -> App : choose "Scan meal with camera"
+App -> Trainee : camera preview
+Trainee -> App : take photo of meal
+App -> API : upload meal photo
+API -> FR : recognise foods in photo
+FR --> API : foods, portions, calories, macros (or none)
+alt [meal not recognised]
+API --> App : empty result
+App -> Trainee : message: please log meal manually
+else [meal recognised]
+API --> App : estimated nutrition data
+App -> Trainee : detected items, calories and macros
+Trainee -> App : edit items or portions (optional) and confirm
+App -> API : save meal entry
+API --> App : meal saved, photo deleted
+App -> Trainee : updated daily summary
+end

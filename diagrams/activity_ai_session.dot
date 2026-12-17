@@ -6,7 +6,6 @@ digraph G {
   subgraph cluster_trainee { label="Trainee"; style=filled; fillcolor="#EEF3FA"; color="#5B7DB1";
     start [shape=circle, width=0.25, label="", style=filled, fillcolor=black];
     sel   [label="Select exercise &\nstart AI session"];
-    adj   [label="Adjust phone\nposition"];
     perf  [label="Perform repetition"];
     upg   [label="View upgrade\nprompt"];
     endt  [label="Tap \"End session\""];
@@ -16,16 +15,19 @@ digraph G {
   }
   subgraph cluster_app { label="Mobile App"; style=filled; fillcolor="#F3F8EE"; color="#6E9B4C";
     chk   [label="Check plan &\ndaily quota"];
-    d1    [shape=diamond, label="", width=0.35, height=0.35];
+    d1    [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+    m0    [shape=diamond, style=filled, label="", width=0.3, height=0.3];
     cam   [label="Open camera &\ncheck placement"];
-    d2    [shape=diamond, label="", width=0.35, height=0.35];
-    hint  [label="Show placement hint"];
-    cap   [label="Capture frames"];
+    d2    [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+    hint  [label="Show placement hint\n(trainee adjusts phone)"];
+    cap   [label="Capture frames &\nextract pose keypoints"];
     show  [label="Display feedback\n(overlay + voice)"];
-    d3    [shape=diamond, label="", width=0.35, height=0.35];
+    d3    [shape=diamond, style=filled, label="", width=0.35, height=0.35];
     sum   [label="Build session summary"];
   }
   subgraph cluster_backend { label="Backend (Workout Service)"; style=filled; fillcolor="#FBF3E8"; color="#C08A3E";
+    fwd   [label="AI Integration Service:\nforward keypoints (no video)"];
+    ret   [label="Return form score\n& corrections"];
     fork1 [shape=box, style=filled, fillcolor=black, label="", width=1.8, height=0.06];
     save  [label="Store WorkoutSession\n& SetEntries"];
     notif [label="Update PT dashboard\n(TrainerClientLink)"];
@@ -40,12 +42,13 @@ digraph G {
   start -> sel -> chk -> d1;
   d1 -> upg [label="[quota exceeded or\nFree plan]"];
   upg -> fin2;
-  d1 -> cam [label="[AI coach allowed]"];
+  d1 -> m0 [label="[AI coach allowed]"];
+  m0 -> cam;
   cam -> d2;
-  d2 -> hint [label="[placement invalid]"];
-  hint -> adj -> cam;
-  d2 -> cap [label="[placement valid]"];
-  cap -> ana -> show -> d3;
+  d2 -> hint [label="[placement\ninvalid]  "];
+  hint -> m0 [constraint=false];
+  d2 -> cap [label="  [placement\n  valid]"];
+  cap -> fwd -> ana -> ret -> show -> d3;
   d3 -> perf [xlabel="[session not ended]"];
   perf -> cap [constraint=false, xlabel="next rep"];
   d3 -> endt [xlabel="[trainee ends session]"];

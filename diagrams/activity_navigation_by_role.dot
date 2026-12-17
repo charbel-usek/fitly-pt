@@ -1,0 +1,82 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.3, ranksep=0.32, label="Activity Diagram 1 - Navigation and main processes per role", labelloc=t];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+  edge  [fontname="Helvetica", fontsize=9];
+  start [shape=circle, width=0.25, label="", style=filled, fillcolor=black];
+  open  [label="Open FITLY-PT app"];
+  login [label="Display login page"];
+  d_acc [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+  reg   [label="Register account"];
+  d_reg [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+  onb   [label="Enter onboarding data\n(height, weight, experience)"];
+  m_reg [shape=diamond, style=filled, label="", width=0.3, height=0.3];
+  auth  [label="Log in"];
+  d_ok  [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+  err   [label="Show error"];
+  d_role[shape=diamond, style=filled, label="", width=0.35, height=0.35];
+
+  t_home [label="Go to trainee home"];
+  d_t    [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+  t_sel  [label="Select exercise"];
+  t_ai   [label="Perform AI-guided session\n(see Activity Diagram 2)"];
+  t_trk  [label="Log workout / meal"];
+  t_prog [label="View progress & summaries"];
+  t_plan [label="Select plan / connect to PT"];
+  m_t    [shape=diamond, style=filled, label="", width=0.3, height=0.3];
+  t_out  [label="Log out"];
+
+  p_dash [label="Open trainer dashboard"];
+  p_list [label="View client list"];
+  p_cli  [label="View client workouts\n& nutrition logs"];
+  d_p    [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+  p_asg  [label="Assign workout plan"];
+  m_p    [shape=diamond, style=filled, label="", width=0.3, height=0.3];
+  p_out  [label="Log out"];
+
+  a_pan  [label="Open admin panel"];
+  a_usr  [label="View all users"];
+  d_a    [shape=diamond, style=filled, label="", width=0.35, height=0.35];
+  a_act  [label="Activate user"];
+  a_deac [label="Deactivate user"];
+  m_a    [shape=diamond, style=filled, label="", width=0.3, height=0.3];
+  a_out  [label="Log out"];
+  fin    [shape=doublecircle, width=0.2, label="", style=filled, fillcolor=black];
+  m_end  [shape=diamond, style=filled, label="", width=0.3, height=0.3];
+
+  start -> open -> login -> d_acc;
+  d_acc -> auth [label=" [has account]"];
+  d_acc -> reg  [label="[no account] "];
+  reg -> d_reg;
+  d_reg -> onb  [xlabel="[role = trainee]"];
+  d_reg -> m_reg [xlabel="[role = trainer]"];
+  onb -> m_reg;
+  m_reg -> auth;
+  auth -> d_ok;
+  d_ok -> err [label="[invalid] "];
+  err -> login [constraint=false];
+  d_ok -> d_role [label=" [valid]"];
+  d_role -> t_home [xlabel="[trainee]"];
+  d_role -> p_dash [xlabel="[trainer / nutritionist]"];
+  d_role -> a_pan  [xlabel="[admin]"];
+
+  t_home -> d_t;
+  d_t -> t_sel  [xlabel="[AI form coach]"];
+  t_sel -> t_ai -> m_t;
+  d_t -> t_trk  [xlabel="[track]"];
+  t_trk -> t_prog -> m_t;
+  d_t -> t_plan [xlabel="[PT / plan]"];
+  t_plan -> m_t;
+  m_t -> t_out;
+
+  p_dash -> p_list -> p_cli -> d_p;
+  d_p -> p_asg [xlabel="[plan needed]"];
+  d_p -> m_p   [xlabel="[no change]"];
+  p_asg -> m_p -> p_out;
+
+  a_pan -> a_usr -> d_a;
+  d_a -> a_act  [xlabel="[activate]"];
+  d_a -> a_deac [xlabel="[deactivate]"];
+  a_act -> m_a; a_deac -> m_a; m_a -> a_out;
+
+  t_out -> m_end; p_out -> m_end; a_out -> m_end; m_end -> fin;
+}

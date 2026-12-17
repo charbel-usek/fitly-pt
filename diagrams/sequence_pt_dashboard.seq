@@ -1,0 +1,22 @@
+title Sequence Diagram 3 - View Client Workout History (UC-03)
+actor "Personal Trainer" as PT
+participant "Web Dashboard" as Web
+participant "Backend API" as API
+participant "Database" as DB
+PT -> Web : click "My Clients"
+Web -> API : request client list (session token)
+API -> DB : query clients linked to PT
+DB --> API : client list
+alt [no clients]
+API --> Web : empty list
+Web -> PT : "You currently have no clients"
+else [at least one client]
+API --> Web : clients with last activity
+Web -> PT : display client list
+PT -> Web : select a client
+Web -> API : request client workouts and nutrition
+API -> DB : query workout sessions and meals
+DB --> API : workout history and nutrition logs
+API --> Web : client details
+Web -> PT : client dashboard (history, form-score trend, nutrition)
+end

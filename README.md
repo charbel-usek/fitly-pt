@@ -19,8 +19,9 @@ docs/
   FITLY-PT_SRDD.docx            editable document
   FITLY-PT_SRDD.pdf             submitted version
 diagrams/
-  *.dot                         Graphviz sources: activity diagram 2, state machine,
+  *.dot                         Graphviz sources: activity diagrams 1 and 2, state machine,
                                 Strategy and Observer patterns, architecture
+  *.seq + seqdiag.py            text sources of the three sequence diagrams and their renderer
   *.png                         images of every diagram used in the SRDD
 elicitation/
   questionnaire.md              prepared questionnaire for trainees
@@ -28,14 +29,15 @@ elicitation/
 README.md
 ```
 
-The use case, sequence and activity 1 diagrams were drawn in draw.io; their images are in `diagrams/`.
+The use case diagram was drawn in draw.io; its image is in `diagrams/`.
 
-## Regenerating the Graphviz diagrams
+## Regenerating the diagrams
 
-Install Graphviz, then run for example:
+Install Graphviz (and Python 3 with Pillow for the sequence diagrams), then run for example:
 
 ```
 dot -Tpng -Gdpi=150 diagrams/state_workout_session.dot -o diagrams/state_workout_session.png
+python3 diagrams/seqdiag.py diagrams/sequence_pt_dashboard.seq diagrams/sequence_pt_dashboard.png
 ```
 
 ## Workflow
