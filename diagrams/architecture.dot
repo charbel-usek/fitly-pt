@@ -1,0 +1,21 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.25, ranksep=0.45, compound=true, label="FITLY-PT - Layered client-server architecture", labelloc=t];
+  node [shape=box, style="rounded,filled", fillcolor="#FFFFFF", fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  subgraph cluster_p { label="Presentation Layer (clients)"; style=filled; fillcolor="#EEF3FA"; color="#5B7DB1";
+    mob [label="Mobile App (Trainee)\ncamera capture, on-device pose pre-processing,\noffline cache + sync queue"];
+    web [label="Web Dashboard\n(Personal Trainer / Nutritionist / Admin)"]; }
+  subgraph cluster_a { label="Application Layer (Backend API)"; style=filled; fillcolor="#F3F8EE"; color="#6E9B4C";
+    gw [label="REST API Gateway (HTTPS/TLS 1.2+)\nauthentication (JWT) · RBAC · validation · rate limiting"]; }
+  subgraph cluster_d { label="Domain / Service Layer"; style=filled; fillcolor="#FBF3E8"; color="#C08A3E";
+    us [label="User & Profile\nService"]; ws [label="Workout\nService"]; ns [label="Nutrition\nService"];
+    tc [label="Trainer & Client\nManagement Service"]; ss [label="Subscription\nService"]; ai [label="AI Integration\nService"]; }
+  subgraph cluster_i { label="Infrastructure Layer"; style=filled; fillcolor="#F6EEF6"; color="#9A5B9A";
+    db [shape=cylinder, label="Relational DB\n(encrypted at rest, AES-256)"];
+    fa [label="AI Form Analysis\nService"]; fr [label="AI Food Recognition\nService"]; llm [label="LLM Coaching\nService"];
+    pay [label="Payment Provider\n(Subscription Service)"]; }
+  mob -> gw [label="HTTPS / JSON"]; web -> gw [label="HTTPS / JSON"];
+  gw -> us; gw -> ws; gw -> ns; gw -> tc; gw -> ss; gw -> ai;
+  us -> db; ws -> db; ns -> db; tc -> db; ss -> db [label=" repositories"];
+  ai -> fa; ai -> fr; ai -> llm; ss -> pay;
+}

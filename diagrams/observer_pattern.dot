@@ -1,0 +1,16 @@
+digraph G {
+  graph [rankdir=BT, fontname="Helvetica", nodesep=0.3, ranksep=0.7];
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=9];
+  subj [label="{«interface»\nFeedbackSubject|+ attach(o : FeedbackObserver)\l+ detach(o : FeedbackObserver)\l+ notifyObservers(r : FormAnalysisResult)\l}", fillcolor="#EEF3FA"];
+  obs  [label="{«interface»\nFeedbackObserver|+ onFeedback(r : FormAnalysisResult)\l}", fillcolor="#EEF3FA"];
+  cs   [label="{LiveSessionFeed\n(ConcreteSubject)|- observers : List\<FeedbackObserver\>\l- latest : FormAnalysisResult\l|+ publish(r : FormAnalysisResult)\l}"];
+  o1 [label="{UIOverlayObserver|+ onFeedback(r)\l}"];
+  o2 [label="{VoiceCoachObserver|+ onFeedback(r)\l}"];
+  o3 [label="{SessionRecorderObserver|+ onFeedback(r)\l}"];
+  o4 [label="{LLMSummaryObserver|+ onFeedback(r)\l}"];
+  cs -> subj [arrowhead=empty, style=dashed];
+  o1 -> obs [arrowhead=empty, style=dashed]; o2 -> obs [arrowhead=empty, style=dashed];
+  o3 -> obs [arrowhead=empty, style=dashed]; o4 -> obs [arrowhead=empty, style=dashed];
+  subj -> obs [arrowhead=open, label=" notifies 0..*"];
+}

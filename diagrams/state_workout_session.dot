@@ -1,0 +1,22 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.6, ranksep=0.55, label="State Machine - WorkoutSession lifecycle (transitions: event [guard] / action)", labelloc=t];
+  node [shape=box, style="rounded,filled", fillcolor="#EEF3FA", color="#5B7DB1", fontname="Helvetica", fontsize=11, margin="0.2,0.1"];
+  edge [fontname="Helvetica", fontsize=9];
+  init [shape=circle, width=0.25, label="", style=filled, fillcolor=black];
+  fin  [shape=doublecircle, width=0.2, label="", style=filled, fillcolor=black];
+  Created; Calibrating; InProgress [label="InProgress\ndo / analyzeFrames()"]; Paused; Completed; Reviewed; Cancelled; Abandoned;
+  init -> Created [label="startSession(exercise) / createSession()"];
+  Created -> Calibrating [label="cameraReady [plan.isFeatureAllowed(\"AI_COACH\")]\n/ showPlacementGuide()"];
+  Created -> Cancelled [label="cameraReady [quota exceeded]\n/ showUpgradePrompt()"];
+  Calibrating -> Calibrating [label="frameReceived [placement invalid]\n/ showAdjustHint()"];
+  Calibrating -> InProgress [label="frameReceived [placement valid]\n/ startRepCounter()"];
+  InProgress -> InProgress [label="repDetected [score >= threshold] / reps++\nrepDetected [score < threshold] / showCorrection()"];
+  InProgress -> Paused [label="pause OR connectionLost\n/ stopAnalysis()"];
+  Paused -> InProgress [label="resume [online] / restartAnalysis()"];
+  Paused -> Abandoned [label="after(10 min) / discardDerivedData()"];
+  InProgress -> Completed [label="endSession [totalReps > 0]\n/ calculateAverageFormScore(); save()"];
+  InProgress -> Abandoned [label="endSession [totalReps = 0]\n/ discardSession()"];
+  Completed -> Reviewed [label="ptReviewed [trainee linked to PT]\n/ notifyTrainee()"];
+  Completed -> fin [label="archive"];
+  Reviewed -> fin; Cancelled -> fin; Abandoned -> fin;
+}

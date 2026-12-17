@@ -1,0 +1,57 @@
+digraph G {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.35, ranksep=0.32, newrank=true, label="Activity Diagram 2 - Perform AI-Guided Workout Session (swimlanes, guards, fork/join)", labelloc=t];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+  edge  [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_trainee { label="Trainee"; style=filled; fillcolor="#EEF3FA"; color="#5B7DB1";
+    start [shape=circle, width=0.25, label="", style=filled, fillcolor=black];
+    sel   [label="Select exercise &\nstart AI session"];
+    adj   [label="Adjust phone\nposition"];
+    perf  [label="Perform repetition"];
+    upg   [label="View upgrade\nprompt"];
+    endt  [label="Tap \"End session\""];
+    viewS [label="Review session\nsummary & tips"];
+    fin   [shape=doublecircle, width=0.2, label="", style=filled, fillcolor=black];
+    fin2  [shape=doublecircle, width=0.2, label="", style=filled, fillcolor=black];
+  }
+  subgraph cluster_app { label="Mobile App"; style=filled; fillcolor="#F3F8EE"; color="#6E9B4C";
+    chk   [label="Check plan &\ndaily quota"];
+    d1    [shape=diamond, label="", width=0.35, height=0.35];
+    cam   [label="Open camera &\ncheck placement"];
+    d2    [shape=diamond, label="", width=0.35, height=0.35];
+    hint  [label="Show placement hint"];
+    cap   [label="Capture frames"];
+    show  [label="Display feedback\n(overlay + voice)"];
+    d3    [shape=diamond, label="", width=0.35, height=0.35];
+    sum   [label="Build session summary"];
+  }
+  subgraph cluster_backend { label="Backend (Workout Service)"; style=filled; fillcolor="#FBF3E8"; color="#C08A3E";
+    fork1 [shape=box, style=filled, fillcolor=black, label="", width=1.8, height=0.06];
+    save  [label="Store WorkoutSession\n& SetEntries"];
+    notif [label="Update PT dashboard\n(TrainerClientLink)"];
+    usage [label="Increment AI\nusage counter"];
+    join1 [shape=box, style=filled, fillcolor=black, label="", width=1.8, height=0.06];
+  }
+  subgraph cluster_ai { label="AI Services"; style=filled; fillcolor="#F6EEF6"; color="#9A5B9A";
+    ana   [label="AI Form Analysis Service:\nanalyze pose & score rep"];
+    llm   [label="LLM Coaching Service:\ngenerate coaching tips"];
+  }
+
+  start -> sel -> chk -> d1;
+  d1 -> upg [label="[quota exceeded or\nFree plan]"];
+  upg -> fin2;
+  d1 -> cam [label="[AI coach allowed]"];
+  cam -> d2;
+  d2 -> hint [label="[placement invalid]"];
+  hint -> adj -> cam;
+  d2 -> cap [label="[placement valid]"];
+  cap -> ana -> show -> d3;
+  d3 -> perf [xlabel="[session not ended]"];
+  perf -> cap [constraint=false, xlabel="next rep"];
+  d3 -> endt [xlabel="[trainee ends session]"];
+  endt -> sum -> fork1;
+  fork1 -> save; fork1 -> notif; fork1 -> usage; fork1 -> llm;
+  save -> join1; notif -> join1; usage -> join1; llm -> join1;
+  join1 -> viewS -> fin;
+  {rank=same; d1; upg}
+}
