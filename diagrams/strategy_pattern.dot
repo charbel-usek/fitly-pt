@@ -1,0 +1,16 @@
+digraph G {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.3, ranksep=0.7];
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFFFF"];
+  edge [fontname="Helvetica", fontsize=9];
+  ctx [label="AIFormAnalysisService\n(Context)|- strategy : FormAnalysisStrategy|+ setStrategy(s : FormAnalysisStrategy)\l+ analyzeRep(keypoints) : FormAnalysisResult\l"];
+  st  [label="«interface»\nFormAnalysisStrategy|+ evaluate(keypoints) : FormAnalysisResult\l+ getExerciseName() : String\l", fillcolor="#EEF3FA"];
+  sq [label="SquatAnalysisStrategy|+ evaluate(keypoints)\l"];
+  bp [label="BenchPressAnalysisStrategy|+ evaluate(keypoints)\l"];
+  dl [label="DeadliftAnalysisStrategy|+ evaluate(keypoints)\l"];
+  bc [label="BicepsCurlAnalysisStrategy|+ evaluate(keypoints)\l"];
+  f  [label="StrategyFactory|+ forExercise(name) : FormAnalysisStrategy\l"];
+  ctx -> st [arrowhead=odiamond, dir=back, arrowtail=odiamond, label=" uses"];
+  sq -> st [arrowhead=empty, style=dashed]; bp -> st [arrowhead=empty, style=dashed];
+  dl -> st [arrowhead=empty, style=dashed]; bc -> st [arrowhead=empty, style=dashed];
+  f -> st [style=dashed, arrowhead=open, label=" creates"];
+}
