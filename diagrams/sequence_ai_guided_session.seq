@@ -1,0 +1,32 @@
+title Sequence Diagram 1 - Start AI Workout Session (UC-01)
+actor Trainee
+participant "Mobile App" as App
+participant "Backend API" as API
+participant "AI Form Analysis Service" as AI
+participant "LLM Coaching Service" as LLM
+Trainee -> App : select exercise and start AI session
+App -> API : create workout session
+API --> App : session ID
+App -> Trainee : camera preview and placement guide
+opt [camera placement not acceptable]
+App -> Trainee : ask to adjust position / angle / distance
+Trainee -> App : adjust phone
+end
+loop [for each repetition]
+Trainee -> App : perform repetition
+App -> API : send pose keypoints (no video)
+API -> AI : analyze keypoints for exercise
+AI --> API : form score and corrections
+API --> App : form feedback
+App -> Trainee : show and speak feedback
+end
+Trainee -> App : end session
+App -> API : send session summary
+API --> App : session stored
+opt [trainee requests coaching tips]
+App -> API : request coaching tips
+API -> LLM : anonymised session summary
+LLM --> API : coaching tips and suggestions
+API --> App : tips
+App -> Trainee : display coaching tips
+end
